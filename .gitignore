@@ -1,0 +1,8 @@
+# IGNORE
+__pycache__
+originals
+blurred
+dxf
+
+# EXCLUDE FROM IGNORE
+!originals/cottonwood_leaf.jpeg

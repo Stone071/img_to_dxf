@@ -10,7 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import ezdxf
-import pipeline
+import common_funcs
 
 def nothing(x):
     pass
@@ -18,7 +18,7 @@ def nothing(x):
 def printUserInstructions(instructionSet):
     if (instructionSet == 1):
         print("Please select an available file\n" \
-            f"Available Files: {pipeline.getImageNames(WORKING_DIR / "blurred")}")
+            f"Available Files: {common_funcs.getImageNames(WORKING_DIR / "blurred")}")
     elif (instructionSet == 2):
         print("Opening adjustments window:\n" \
             "Use sliders in the adjustments window to adjust inputs until the contour\n" \
@@ -34,23 +34,26 @@ def saveAsDxf(contour, savePath):
     doc.saveas(savePath)
     print(f"DXF saved to {savePath}")
 
-def main():
+def fileIoSetup():
     global WORKING_DIR
     # Grab the current working directory
     WORKING_DIR = Path(__file__).resolve().parent
     # Print welcome
     print("\n### Running img_to_dxf.py ###\n")
-    printUserInstructions(1)
 
+    printUserInstructions(1)
     # Get file input
     fileName = input("Filename: ")
     sourcePath = WORKING_DIR / "blurred" / fileName
     newFileName = f"{sourcePath.stem.replace("_blurred","_contour")}.dxf"
     saveDir = WORKING_DIR / "dxf"
     savePath = saveDir / newFileName
-    # Ensure the directories for the savepath exists
+    # Ensure the directories for the savepath exist
     Path(saveDir).mkdir(parents=True, exist_ok=True)
 
+    return sourcePath, savePath
+
+def main(sourcePath, savePath):
     # Load the origImg
     print("Loading image...")
     origImg = cv2.imread(sourcePath.as_posix())
@@ -143,8 +146,11 @@ def main():
             break
         elif key == ord("s") and greatestContour is not None:
             saveAsDxf(greatestContour, savePath)
+            imgSaved = True
 
     cv2.destroyAllWindows()
+    return imgSaved
 
 if __name__ == "__main__":
-    main()
+    sourcePath, savePath = fileIoSetup()
+    main(sourcePath, savePath)

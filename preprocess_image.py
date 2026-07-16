@@ -10,7 +10,7 @@
 from pathlib import Path
 import cv2
 import numpy as np
-import pipeline
+import common_funcs
 
 def nothing(arg):
     pass
@@ -47,15 +47,15 @@ def applyFeatheredBrush(x, y):
 def printUserInstructions(instructionSet):
     if (instructionSet == 1):
         print("Please select an available file\n" \
-              f"Available Files: {pipeline.getImageNames(WORKING_DIR / "originals")}")
+              f"Available Files: {common_funcs.getImageNames(WORKING_DIR / "originals")}")
     elif (instructionSet == 2):
         print("Opening OutlinePainter:\n" \
         "Use the slider at the bottom of the window to select a brush size,\n" \
         "then paint the edges of the object you would like to capture.\n" \
         "To save the output, press 's'. To exit the painter, press 'q'.\n")
 
-def main():
-    global WORKING_DIR, IS_DRAWING, PAINT_MASK, FEATHERING_RAD, BRUSH_RAD
+def fileIoSetup():
+    global WORKING_DIR
     # Grab the current working directory
     WORKING_DIR = Path(__file__).resolve().parent
     # Print welcome
@@ -66,7 +66,16 @@ def main():
     fileName = input("Filename: ")
     sourcePath = WORKING_DIR / "originals" / fileName
     newFileName = f"{sourcePath.stem}_blurred.png"
-    savePath = WORKING_DIR / "blurred" / newFileName
+    saveDir = WORKING_DIR / "blurred"
+    savePath = saveDir / newFileName
+    # Ensure the directories for the savepath exist
+    Path(saveDir).mkdir(parents=True, exist_ok=True)
+
+    return sourcePath, savePath
+
+def main(sourcePath, savePath):
+    global IS_DRAWING, PAINT_MASK, FEATHERING_RAD, BRUSH_RAD
+    imgSaved = False
 
     # Load image
     print("\nLoading original image...\n")
@@ -105,10 +114,15 @@ def main():
             break
         elif key == ord('s'):  # s to save
             cv2.imwrite(savePath.as_posix(), combined)
+            imgSaved = True
             print(f"Saved to: {savePath}")
 
     # Exit the painter
     cv2.destroyAllWindows()
+    # Return
+    return imgSaved
+
 
 if __name__=="__main__":
-    main()
+    sourcePath, savePath = fileIoSetup()
+    main(sourcePath, savePath)

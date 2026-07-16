@@ -6,23 +6,18 @@
 #
 # Zachary Stone, July 2026
 ###########################################################
-from pathlib import Path
+import preprocess_image as pp
+import img_to_dxf as i2d
 
-def getImagesInDir(searchDir):
-    IMAGE_TYPES = ['.png','.jpg','.jpeg','.bmp']
-    p = Path(searchDir)
-    # must x.is_file() to ignore subdirectories
-    files = [x for x in p.iterdir() if x.is_file()]
-    imgs = []
-    for file in files:
-        if (file.suffix in IMAGE_TYPES):
-            imgs.append(file)
-    return imgs
-
-# Just return the names of the images
-def getImageNames(searchDir):
-    filePaths = getImagesInDir(searchDir)
-    fileNames = []
-    for fullPath in filePaths:
-        fileNames.append(fullPath.name)
-    return fileNames
+def main():
+    sourcePath, savePath = pp.fileIoSetup()
+    imgSaved = pp.main(sourcePath, savePath)
+    if imgSaved:
+        nextSource = savePath
+        nextSave = savePath.parent.parent / "dxf" / f"{savePath.stem.replace("_blurred","_contour")}.dxf"
+        i2d.main(nextSource, nextSave)
+    else:
+        print("\nNo image saved from preprocess_image.py. Exiting...\n")
+    
+if __name__ == "__main__":
+    main()
